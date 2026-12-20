@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGUS AI PRO</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#080810;color:white;
+font-family:Arial,sans-serif;
+}
+header{
+padding:22px;text-align:center;
+font-size:27px;font-weight:bold;
+color:#ff3030;
+}
+main{max-width:650px;margin:auto;padding:15px}
+#messages{
+height:65vh;overflow-y:auto;
+background:#151522;border:1px solid #333;
+border-radius:15px;padding:15px;
+}
+.msg{padding:12px;margin:10px 0;
+border-radius:12px;line-height:1.5;
+overflow-wrap:anywhere}
+.user{background:#292943}
+.ai{background:#24242e}
+.controls{display:flex;gap:8px;margin-top:12px}
+input{
+flex:1;min-width:0;padding:15px;
+border:1px solid #444;border-radius:10px;
+background:#171722;color:white;
+}
+button{
+padding:14px;background:#e52b36;
+color:white;border:0;border-radius:10px;
+font-weight:bold;
+}
+button:disabled{opacity:.5}
+small{color:#999}
+</style>
+</head>
+<body>
+<header>🔥 AGUS AI PRO</header>
+<main>
+<div id="messages">
+<div class="msg ai">
+<b>AGUS AI:</b><br>
+Halo! Saya AGUS AI PRO. Ada yang bisa saya bantu?
+</div>
+</div>
+<div class="controls">
+<input id="prompt" placeholder="Tulis pesan..." autocomplete="off">
+<button id="send" onclick="send()">KIRIM</button>
+</div>
+<p><small>Powered by AgusXFile_dev</small></p>
+</main>
+<script>
+const box=document.getElementById('messages');
+const input=document.getElementById('prompt');
+const button=document.getElementById('send');
+
+function addMessage(text,type){
+ const div=document.createElement('div');
+ div.className='msg '+type;
+ const b=document.createElement('b');
+ b.textContent=type==='user'?'Kamu:':'AGUS AI:';
+ div.appendChild(b);
+ div.appendChild(document.createElement('br'));
+ div.appendChild(document.createTextNode(text));
+ box.appendChild(div);
+ box.scrollTop=box.scrollHeight;
+}
+
+async function send(){
+ const message=input.value.trim();
+ if(!message)return;
+ addMessage(message,'user');
+ input.value='';
+ button.disabled=true;
+ button.textContent='...';
+ try{
+ const response=await fetch('/api/chat',{
+ method:'POST',
+ headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({message})
+ });
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.error||'Server error');
+ addMessage(data.reply||'Tidak ada jawaban.','ai');
+ }catch(error){
+ addMessage('Gagal menghubungi server: '+error.message,'ai');
+ }
+ button.disabled=false;
+ button.textContent='KIRIM';
+ input.focus();
+}
+
+input.addEventListener('keydown',e=>{
+ if(e.key==='Enter')send();
+});
+</script>
+</body>
+</html>
