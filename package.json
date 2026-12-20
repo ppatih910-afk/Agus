@@ -1,0 +1,14 @@
+
+{
+  "name": "agus-ai-pro",
+  "version": "1.0.0",
+  "description": "AGUS AI PRO",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "openai": "^4.77.0"
+  }
+}
